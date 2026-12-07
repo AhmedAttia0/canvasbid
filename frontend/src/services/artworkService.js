@@ -50,7 +50,6 @@ export const artworkService = {
 
   getAll: async () => {
     const artworks = await apiCall("/Artwork/all", "GET", null, true);
-    console.log("All Artworks:", artworks);
     return artworks;
   },
 
@@ -115,7 +114,6 @@ export const artworkService = {
 
   getMyArtworks: async () => {
     const artworks = await apiCall("/Artwork/my-artworks", "GET", null, true);
-    console.log("User Artworks:", artworks);
     return artworks;
   },
 

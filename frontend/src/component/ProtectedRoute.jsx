@@ -1,8 +1,8 @@
 import { Navigate, Outlet } from 'react-router-dom';
-import { getUserRole } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
 const ProtectedRoute = ({ allowedRoles }) => {
-  const role = getUserRole();
+  const { role } = useAuth();
 
   if (!role) {
     return <Navigate to="/login" replace />;

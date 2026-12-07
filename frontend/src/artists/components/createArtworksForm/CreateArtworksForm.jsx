@@ -11,7 +11,7 @@ const CreateArtworksForm = ({ tags }) => {
 
     const { title, description, initialPrice, category, auctionStartTime, auctionEndTime, images } = formData;
 
-    if (!title || !description || !initialPrice || !category || category === "Pick a color" || !auctionStartTime || !auctionEndTime) {
+    if (!title || !description || !initialPrice || !category || category === "Select Artwork Category" || !auctionStartTime || !auctionEndTime) {
       alert("Please fill in all required fields.");
       return;
     }
@@ -88,7 +88,7 @@ const CreateArtworksForm = ({ tags }) => {
     initialPrice: "",
     auctionStartTime: "",
     auctionEndTime: "",
-    category: "Pick a color",
+    category: "Select Artwork Category",
     tags: [],
     images: [],
   });
@@ -97,136 +97,131 @@ const CreateArtworksForm = ({ tags }) => {
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col items-start p-8 pt-3 bg-[#010176] w-[60%] rounded-4xl "
+      className="flex flex-col gap-6 bg-white border border-slate-200 shadow-lg rounded-2xl p-6 sm:p-8 w-full max-w-3xl text-slate-900"
     >
-      <div className="first-row flex row justify-around gap-3 w-full">
-        <div className="w-[45%]">
-          <fieldset className="fieldset">
-            <legend className="fieldset-legend text-white">
-              Enter artwork's title
-            </legend>
-            <input
-              name="title"
-              type="text"
-              className="input text-black input-secondary bg-secondary placeholder:text-base-300"
-              placeholder="Type here"
-              value={formData.title}
-              onChange={(e) => handleChange(e)}
-            />
-          </fieldset>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 w-full">
+        <div>
+          <label className="block text-slate-700 font-medium text-sm mb-1.5">
+            Artwork Title
+          </label>
+          <input
+            name="title"
+            type="text"
+            className="input input-bordered w-full bg-slate-50 text-slate-900 border-slate-300 focus:border-indigo-500"
+            placeholder="e.g. Sunset Overdrive"
+            value={formData.title}
+            onChange={(e) => handleChange(e)}
+          />
         </div>
-        <div className="w-[45%]">
-          <fieldset className="fieldset">
-            <legend className="fieldset-legend text-white">
-              Enter artwork's description
-            </legend>
-            <input
-              name="description"
-              type="text"
-              className="input text-black input-secondary bg-secondary placeholder:text-base-300"
-              placeholder="Type here"
-              value={formData.description}
-              onChange={(e) => handleChange(e)}
-            />
-          </fieldset>
+        <div>
+          <label className="block text-slate-700 font-medium text-sm mb-1.5">
+            Description
+          </label>
+          <input
+            name="description"
+            type="text"
+            className="input input-bordered w-full bg-slate-50 text-slate-900 border-slate-300 focus:border-indigo-500"
+            placeholder="Brief description of the piece"
+            value={formData.description}
+            onChange={(e) => handleChange(e)}
+          />
         </div>
       </div>
-      <div className="second-row flex row justify-around gap-3 w-full">
-        <div className="w-[45%]">
-          <fieldset className="fieldset">
-            <legend className="fieldset-legend text-white">
-              Enter artwork's initial price
-            </legend>
-            <input
-              name="initialPrice"
-              type="number"
-              className="input text-black input-secondary bg-secondary placeholder:text-base-300"
-              placeholder="Type here"
-              value={formData.initialPrice}
-              onChange={(e) => handleChange(e)}
-            />
-          </fieldset>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 w-full">
+        <div>
+          <label className="block text-slate-700 font-medium text-sm mb-1.5">
+            Initial Price ($)
+          </label>
+          <input
+            name="initialPrice"
+            type="number"
+            className="input input-bordered w-full bg-slate-50 text-slate-900 border-slate-300 focus:border-indigo-500"
+            placeholder="0.00"
+            value={formData.initialPrice}
+            onChange={(e) => handleChange(e)}
+          />
         </div>
 
-        <div className="w-[45%]">
-          <fieldset className="fieldset">
-            <legend className="fieldset-legend  text-white ">
-              Choose your category
-            </legend>
-            <select
-              value={formData.category}
-              className="select text-black input-secondary bg-secondary"
-              name="category"
-              onChange={(e) => handleChange(e)}
-            >
-              <option disabled={true}>Pick a color</option>
-              <option>Painting</option>
-              <option>Pixel Art</option>
-              <option>Digital Art</option>
-              <option>Graffiti</option>
-            </select>{" "}
-          </fieldset>
+        <div>
+          <label className="block text-slate-700 font-medium text-sm mb-1.5">
+            Category
+          </label>
+          <select
+            value={formData.category}
+            className="select select-bordered w-full bg-slate-50 text-slate-900 border-slate-300 focus:border-indigo-500"
+            name="category"
+            onChange={(e) => handleChange(e)}
+          >
+            <option disabled={true}>Select Artwork Category</option>
+            <option>Painting</option>
+            <option>Pixel Art</option>
+            <option>Digital Art</option>
+            <option>Graffiti</option>
+          </select>
         </div>
       </div>
-      <div className="third-row flex row justify-around gap-3 w-full">
-        <div className="w-[45%]">
-          <fieldset className="fieldset">
-            <legend className="fieldset-legend text-white">
-              Enter artwork's start time
-            </legend>
-            <input
-              name="auctionStartTime"
-              type="datetime-local"
-              className="input min-w-0 w-full text-black input-secondary bg-secondary"
-              onChange={(e) => handleChange(e)}
-            />
-          </fieldset>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 w-full">
+        <div>
+          <label className="block text-slate-700 font-medium text-sm mb-1.5">
+            Auction Start Time
+          </label>
+          <input
+            name="auctionStartTime"
+            type="datetime-local"
+            className="input input-bordered min-w-0 w-full bg-slate-50 text-slate-900 border-slate-300 focus:border-indigo-500"
+            onChange={(e) => handleChange(e)}
+          />
         </div>
-        <div className="w-[45%]">
-          <fieldset className="fieldset">
-            <legend className="fieldset-legend text-white">
-              Enter artwork's end time
-            </legend>
-            <input
-              name="auctionEndTime"
-              type="datetime-local"
-              className="input min-w-0 w-full text-black placeholder:text-white input-secondary bg-secondary"
-              onChange={(e) => handleChange(e)}
-            />
-          </fieldset>
+        <div>
+          <label className="block text-slate-700 font-medium text-sm mb-1.5">
+            Auction End Time
+          </label>
+          <input
+            name="auctionEndTime"
+            type="datetime-local"
+            className="input input-bordered min-w-0 w-full bg-slate-50 text-slate-900 border-slate-300 focus:border-indigo-500"
+            onChange={(e) => handleChange(e)}
+          />
         </div>
       </div>
-      <div className="fourth-row flex row justify-around gap-3 w-full items-center">
-        <div className="w-[45%]">
-          <fieldset className="fieldset   rounded-box w-64 border border-yellow-300 p-4 w-full !text-base ">
-            <legend className="fieldset-legend text-lg text-white">Tags</legend>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 w-full items-start">
+        <fieldset className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 w-full">
+          <legend className="text-sm font-semibold text-slate-700 px-1">Tags</legend>
+          <div className="grid grid-cols-2 gap-2 mt-1">
             {tags.map((tag, index) => (
-              <label key={index} className="label text-white">
+              <label key={index} className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
                 <input
                   name="tags"
                   type="checkbox"
-                  className="checkbox text-white checkbox-secondary"
+                  className="checkbox checkbox-sm checkbox-primary"
                   checked={formData.tags.includes(tag)}
                   onChange={() => handleTagChange(tag)}
                 />
                 {tag}
               </label>
             ))}
-          </fieldset>
-        </div>
+          </div>
+        </fieldset>
 
-        <div className="w-[45%]">
+        <div>
+          <label className="block text-slate-700 font-medium text-sm mb-1.5">
+            Artwork Image
+          </label>
           <input
             name="images"
             type="file"
-            className="file-input file-input-secondary text-black"
+            className="file-input file-input-bordered w-full bg-slate-50 text-slate-900 border-slate-300"
             onChange={(e) => handleFileChange(e)}
           />
         </div>
       </div>
-      <div className="mt-3 flex justify-center w-full">
-        <button type="submit" disabled={loading} className="btn !bg-[#FF9E0C] text-white">
-          {loading ? "Submitting..." : "Submit"}
+
+      <div className="pt-2 flex justify-end w-full">
+        <button type="submit" disabled={loading} className="btn bg-[#FF9E0C] hover:bg-[#e68f0b] border-none text-white px-8 font-semibold">
+          {loading ? "Submitting..." : "Submit Artwork"}
         </button>
       </div>
     </form>

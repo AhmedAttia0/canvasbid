@@ -13,7 +13,7 @@ const Dashboard = () => {
       <input id="my-drawer-4" type="checkbox" className="drawer-toggle" />
       <div className="drawer-content  flex flex-col h-screen overflow-x-hidden">
         {/* Navbar */}
-        <nav className="navbar bg-base-300 w-screen ">
+        <nav className="navbar bg-white border-b border-slate-200 w-full px-4">
           <label
             htmlFor="my-drawer-4"
             aria-label="open sidebar"
@@ -40,7 +40,7 @@ const Dashboard = () => {
           </Link>
         </nav>
         {/* Page content here */}
-        <div className="p-4 !text-white bg-[#1a1a40] grow ">
+        <div className="p-6 text-slate-900 bg-slate-50 grow">
           <Outlet />
         </div>
       </div>
@@ -51,16 +51,16 @@ const Dashboard = () => {
           aria-label="close sidebar"
           className="drawer-overlay"
         ></label>
-        <div className="flex min-h-full flex-col items-start bg-base-200 is-drawer-close:w-16 is-drawer-open:w-64">
+        <div className="flex min-h-full flex-col items-start bg-white border-r border-slate-200 text-slate-700 is-drawer-close:w-16 is-drawer-open:w-64">
           {/* Sidebar content here */}
-          <ul className="menu w-full grow">
+          <ul className="menu w-full grow gap-1 p-2">
             {/*Home admin*/}
             <li>
               <button
                 onClick={() => {
                   navigate("/admin/");
                 }}
-                className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                className="is-drawer-close:tooltip is-drawer-close:tooltip-right hover:bg-indigo-50 hover:text-[#5937E0] font-medium rounded-lg"
                 data-tip="Home dashboard"
               >
                 <FaHome className="text-xl" />
@@ -75,7 +75,7 @@ const Dashboard = () => {
                 onClick={() => {
                   navigate("/admin/artworks");
                 }}
-                className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                className="is-drawer-close:tooltip is-drawer-close:tooltip-right hover:bg-indigo-50 hover:text-[#5937E0] font-medium rounded-lg"
                 data-tip="Art works"
               >
                 <FaRegImages className="text-xl" />
@@ -90,7 +90,7 @@ const Dashboard = () => {
                 onClick={() => {
                   navigate("/admin/users");
                 }}
-                className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                className="is-drawer-close:tooltip is-drawer-close:tooltip-right hover:bg-indigo-50 hover:text-[#5937E0] font-medium rounded-lg"
                 data-tip="Users"
               >
                 <FaUsersGear className="text-xl" />

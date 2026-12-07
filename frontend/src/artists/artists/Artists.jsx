@@ -15,7 +15,7 @@ const Artists = () => {
     <div className="drawer lg:drawer-open">
       <input id="my-drawer-4" type="checkbox" className="drawer-toggle" />
       <div className="drawer-content  flex flex-col h-screen overflow-x-hidden">
-        <nav className="navbar bg-base-300 w-screen ">
+        <nav className="navbar bg-white border-b border-slate-200 w-full px-4">
           <label
             htmlFor="my-drawer-4"
             aria-label="open sidebar"
@@ -40,7 +40,7 @@ const Artists = () => {
             CanvasBid
           </Link>
         </nav>
-        <div className="p-4 !text-white bg-[#1a1a40] grow ">
+        <div className="p-6 text-slate-900 bg-slate-50 grow">
           <Outlet />
         </div>
       </div>
@@ -51,14 +51,14 @@ const Artists = () => {
           aria-label="close sidebar"
           className="drawer-overlay"
         ></label>
-        <div className="flex min-h-full flex-col items-start bg-base-200 is-drawer-close:w-16 is-drawer-open:w-64">
-          <ul className="menu w-full grow">
+        <div className="flex min-h-full flex-col items-start bg-white border-r border-slate-200 text-slate-700 is-drawer-close:w-16 is-drawer-open:w-64">
+          <ul className="menu w-full grow gap-1 p-2">
             <li>
               <button
                 onClick={() => {
                   navigate("/artists/");
                 }}
-                className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                className="is-drawer-close:tooltip is-drawer-close:tooltip-right hover:bg-indigo-50 hover:text-[#5937E0] font-medium rounded-lg"
                 data-tip="Artworks"
               >
                 <RiAuctionFill className="text-xl" />
@@ -71,7 +71,7 @@ const Artists = () => {
                 onClick={() => {
                   navigate("/artists/create");
                 }}
-                className="is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                className="is-drawer-close:tooltip is-drawer-close:tooltip-right hover:bg-indigo-50 hover:text-[#5937E0] font-medium rounded-lg"
                 data-tip="Create artwork"
               >
                 <FaPlusSquare className="text-xl" />

@@ -22,7 +22,6 @@ export const decodeToken = (token) => {
         .join("")
     );
     const decoded = JSON.parse(jsonPayload);
-    console.log(" Token decoded successfully");
     return decoded;
   } catch (error) {
     console.error(" Error decoding token:", error.message, "Token:", token?.substring(0, 50));
@@ -42,8 +41,6 @@ export const getRefreshToken = () => {
 
 
 export const setTokens = (accessToken, refreshToken) => {
-  console.log(" setTokens called with token:", accessToken?.substring(0, 50) + "...");
-
   if (!accessToken) {
     console.error(" No accessToken provided to setTokens()");
     return;
@@ -51,12 +48,10 @@ export const setTokens = (accessToken, refreshToken) => {
 
   try {
     localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
-    console.log(" Token stored in localStorage");
   } catch (error) {
     console.warn(" localStorage failed, trying sessionStorage:", error.message);
     try {
       sessionStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
-      console.log(" Token stored in sessionStorage as fallback");
     } catch (err) {
       console.error(" Both storage methods failed:", err);
     }
@@ -65,7 +60,7 @@ export const setTokens = (accessToken, refreshToken) => {
   if (refreshToken) {
     try {
       localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
-    } catch (error) {
+    } catch {
       try {
         sessionStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
       } catch (err) {
@@ -112,10 +107,9 @@ export const setUser = (user) => {
 };
 
 
-export const getUserRoleFromToken = () => {
-  const token = getAccessToken();
+export const getUserRoleFromToken = (tokenOverride = null) => {
+  const token = tokenOverride || getAccessToken();
   if (!token) {
-    console.warn(" No token found for role extraction");
     return null;
   }
 
@@ -126,13 +120,11 @@ export const getUserRoleFromToken = () => {
   }
 
   if (decoded.role) {
-    console.log(" Role found in 'role' claim:", decoded.role);
     return Array.isArray(decoded.role) ? decoded.role[0] : decoded.role;
   }
 
   const msRoleClaim = "http://schemas.microsoft.com/ws/2008/06/identity/claims/role";
   if (decoded[msRoleClaim]) {
-    console.log(" Role found in Microsoft claim:", decoded[msRoleClaim]);
     return Array.isArray(decoded[msRoleClaim])
       ? decoded[msRoleClaim][0]
       : decoded[msRoleClaim];

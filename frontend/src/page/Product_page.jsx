@@ -4,12 +4,14 @@ import Navbar from '../component/Navbar';
 import { LoadingSpinner } from '../component/LoadingSpinner';
 import { artworkService } from '../services/artworkService';
 import { bidService } from '../services/bidService';
-import { getToken, getUserRole, getUser } from '../services/api';
+import { useAuth } from '../context/AuthContext';
+import { useWatchlist } from '../context/WatchlistContext';
+import { useAuctionCountdown } from '../hooks/useAuctionCountdown';
 import { formatImage } from '../utils/imageUtils';
 
 const BidHistoryTable = ({ bids }) => {
   return (
-    <div className="overflow-x-auto mt-6">
+    <div className="overflow-x-auto mt-6 bg-white rounded-xl border border-slate-200 p-2 sm:p-4">
       <table className="table w-full">
         <thead>
           <tr>
@@ -52,6 +54,8 @@ const BidHistoryTable = ({ bids }) => {
 
 const Productpage = () => {
   const { id } = useParams();
+  const { isAuthenticated: isLoggedIn } = useAuth();
+  const { isInWatchlist: checkIsInWatchlist, toggleWatchlist, mutating: watchlistLoading } = useWatchlist();
   const [product, setProduct] = useState(null);
   const [bidAmount, setBidAmount] = useState('');
   const [showAlert, setShowAlert] = useState(null);
@@ -59,33 +63,13 @@ const Productpage = () => {
   const [bidHistory, setBidHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [bidLoading, setBidLoading] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [isInWatchlist, setIsInWatchlist] = useState(false);
-  const [watchlistLoading, setWatchlistLoading] = useState(false);
-  const [timeLeft, setTimeLeft] = useState('');
-  const [isAuctionClosed, setIsAuctionClosed] = useState(false);
-  const [isAuctionStarted, setIsAuctionStarted] = useState(true);
-  const [closingAuction, setClosingAuction] = useState(false);
 
-  useEffect(() => {
-    setIsLoggedIn(!!getToken());
-  }, []);
-
-  const checkWatchlistStatus = async (artworkId) => {
-    try {
-      const userRole = getUserRole();
-      if (userRole !== 'Buyer') {
-        setIsInWatchlist(false);
-        return;
-      }
-
-      const watchlist = await artworkService.getWatchlist();
-      const isWatched = Array.isArray(watchlist) && watchlist.some(item => item.artworkId === parseInt(artworkId));
-      setIsInWatchlist(isWatched);
-    } catch (err) {
-      setIsInWatchlist(false);
-    }
-  };
+  const isInWatchlist = checkIsInWatchlist(id);
+  const { timeLeft, isAuctionStarted, isAuctionClosed } = useAuctionCountdown({
+    artworkId: id,
+    startTime: product?.startTime || product?.StartTime,
+    endTime: product?.endTime,
+  });
 
   useEffect(() => {
     const fetchArtworkAndBids = async () => {
@@ -96,9 +80,7 @@ const Productpage = () => {
 
         const bidsData = await bidService.getBids(id);
         setBidHistory(Array.isArray(bidsData) ? bidsData : []);
-
-        await checkWatchlistStatus(id);
-      } catch (err) {
+      } catch {
         setShowAlert('error');
         setAlertMessage('Failed to load artwork details');
       } finally {
@@ -110,75 +92,6 @@ const Productpage = () => {
       fetchArtworkAndBids();
     }
   }, [id]);
-
-  useEffect(() => {
-    if (!product || !product.endTime) return;
-
-    const calculateTimeLeft = () => {
-      let dateStr = product.endTime;
-      const end = new Date(dateStr);
-
-      if (end.getFullYear() <= 1) {
-        setTimeLeft('No End Time Set');
-        return true;
-      }
-
-      const now = new Date().getTime();
-
-      let startStr = product.startTime || product.StartTime;
-      const start = new Date(startStr);
-      const startTimeMs = start.getTime();
-
-      if (start.getFullYear() > 1 && startTimeMs > now) {
-        if (isAuctionStarted) setIsAuctionStarted(false);
-        const startDiff = startTimeMs - now;
-        const days = Math.floor(startDiff / (1000 * 60 * 60 * 24));
-        const hours = Math.floor((startDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-        const minutes = Math.floor((startDiff % (1000 * 60 * 60)) / (1000 * 60));
-        const seconds = Math.floor((startDiff % (1000 * 60)) / 1000);
-        setTimeLeft(`Starts in: ${days > 0 ? days + 'd ' : ''}${hours}h ${minutes}m ${seconds}s`);
-        return false;
-      } else {
-        if (!isAuctionStarted) setIsAuctionStarted(true);
-      }
-
-      const endTimeMs = end.getTime();
-      const difference = endTimeMs - now;
-
-      if (difference <= 0) {
-        setTimeLeft('Auction Ended');
-        if (!isAuctionClosed && !closingAuction) {
-          setIsAuctionClosed(true);
-          setClosingAuction(true);
-
-          bidService.closeAuction(id).then(() => {
-            console.log('Auction closed successfully');
-          }).catch((err) => {
-            console.error('Failed to close auction', err);
-          });
-        }
-        return true;
-      }
-
-      const days = Math.floor(difference / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((difference % (1000 * 60)) / 1000);
-
-      setTimeLeft(`${days > 0 ? days + 'd ' : ''}${hours}h ${minutes}m ${seconds}s`);
-      return false;
-    };
-
-    const isEnded = calculateTimeLeft();
-    if (isEnded) return;
-
-    const timer = setInterval(() => {
-      const ended = calculateTimeLeft();
-      if (ended) clearInterval(timer);
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [product, isAuctionClosed, isAuctionStarted, closingAuction, id, bidHistory]);
 
   const handlePlaceBid = async () => {
     if (!isLoggedIn) {
@@ -235,25 +148,14 @@ const Productpage = () => {
     }
 
     try {
-      setWatchlistLoading(true);
-      if (isInWatchlist) {
-        await artworkService.removeFromWatchlist(parseInt(id));
-        setIsInWatchlist(false);
-        setShowAlert('success');
-        setAlertMessage('Removed from watchlist');
-      } else {
-        await artworkService.addToWatchlist(parseInt(id));
-        setIsInWatchlist(true);
-        setShowAlert('success');
-        setAlertMessage('Added to watchlist');
-      }
+      const { added } = await toggleWatchlist(id);
+      setShowAlert('success');
+      setAlertMessage(added ? 'Added to watchlist' : 'Removed from watchlist');
       setTimeout(() => setShowAlert(null), 3000);
     } catch (err) {
       setShowAlert('error');
       setAlertMessage(err.message || 'Failed to update watchlist');
       setTimeout(() => setShowAlert(null), 3000);
-    } finally {
-      setWatchlistLoading(false);
     }
   };
 
@@ -278,10 +180,10 @@ const Productpage = () => {
   return (
     <>
       <Navbar />
-      <div className="bg-gray-100 dark:bg-gray-900 w-full min-h-screen py-8 pt-[5rem]">
-        <div className="flex flex-wrap md:flex-nowrap w-full -mx-4 px-4 items-stretch">
+      <div className="bg-slate-50 w-full min-h-screen py-8 pt-[5rem]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row gap-8 items-start">
 
-          <div className="w-full md:w-1/2 px-4 mb-8 md:mb-0 flex flex-col">
+          <div className="w-full md:w-1/2 flex flex-col">
             <img
               src={formatImage(product.image, 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1080', id)}
               alt={product.title}
@@ -290,37 +192,37 @@ const Productpage = () => {
             />
           </div>
 
-          <div className="w-full md:w-1/2 px-4 flex flex-col justify-start">
-            <h2 className="text-4xl font-bold mb-2 dark:text-white">{product.title}</h2>
-            <p className="text-lg font-medium text-gray-500 dark:text-gray-400 mb-2">
+          <div className="w-full md:w-1/2 flex flex-col justify-start">
+            <h2 className="text-4xl font-bold mb-2 text-slate-900">{product.title}</h2>
+            <p className="text-lg font-medium text-slate-500 mb-2">
               By {product.artistName || product.ownerName || product.user?.userName || product.user?.name || "Unknown Artist"}
             </p>
-            <p className="text-gray-600 dark:text-gray-400 mb-4">Category: {product.category}</p>
+            <p className="text-slate-600 mb-4">Category: {product.category}</p>
 
             <div className="mb-4">
-              <span className="text-2xl font-bold mr-2 dark:text-white">${product.intialPrice?.toFixed(2) || '0.00'}</span>
-              <span className="text-gray-500 line-through">${product.buyNowPrice?.toFixed(2) || '0.00'}</span>
+              <span className="text-2xl font-bold mr-2 text-slate-900">${product.intialPrice?.toFixed(2) || '0.00'}</span>
+              <span className="text-slate-400 line-through">${product.buyNowPrice?.toFixed(2) || '0.00'}</span>
             </div>
 
             {timeLeft && (
-              <div className="mb-4 p-4 rounded-lg bg-base-200 border border-base-300 shadow-sm inline-block">
-                <span className="text-sm uppercase tracking-wide font-bold text-gray-500">Time Left</span>
+              <div className="mb-4 p-4 rounded-lg bg-white border border-slate-200 shadow-sm inline-block">
+                <span className="text-sm uppercase tracking-wide font-bold text-slate-500">Time Left</span>
                 <div className={`text-2xl font-black ${isAuctionClosed ? 'text-red-500' : 'text-primary'}`}>
                   {timeLeft}
                 </div>
               </div>
             )}
 
-            <p className="text-gray-700 dark:text-gray-300 mb-6">{product.discreption || product.description}</p>
+            <p className="text-slate-700 mb-6">{product.discreption || product.description}</p>
 
             {!isLoggedIn && (
-              <div className="mb-4 p-4 bg-yellow-100 dark:bg-yellow-900 border border-yellow-400 dark:border-yellow-700 text-yellow-700 dark:text-yellow-200 rounded-lg">
+              <div className="mb-4 p-4 bg-amber-50 border border-amber-300 text-amber-800 rounded-lg">
                 Please <a href="/login" className="underline font-semibold">login</a> to place a bid
               </div>
             )}
 
             <div className="mb-6 w-full md:w-3/4">
-              <label htmlFor="bid" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label htmlFor="bid" className="block text-sm font-medium text-slate-700 mb-1">
                 Place Your Bid:
               </label>
               <input
@@ -331,7 +233,7 @@ const Productpage = () => {
                 onChange={(e) => setBidAmount(e.target.value)}
                 placeholder={`Enter bid amount (minimum: $${(product.intialPrice + 10).toFixed(2)})`}
                 disabled={!isLoggedIn || bidLoading || isAuctionClosed || !isAuctionStarted}
-                className="w-full p-3 rounded-md border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 text-lg disabled:opacity-50"
+                className="w-full p-3 rounded-md border border-slate-300 bg-white text-slate-900 shadow-sm focus:border-indigo-400 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 text-lg disabled:opacity-50"
               />
             </div>
 
@@ -359,12 +261,12 @@ const Productpage = () => {
             </div>
 
             {showAlert === 'success' && (
-              <div role="alert" className="alert alert-success mt-4 flex items-center bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 p-4 rounded-md shadow">
+              <div role="alert" className="alert alert-success mt-4 flex items-center bg-green-50 border border-green-300 text-green-800 p-4 rounded-md shadow">
                 <span>{alertMessage}</span>
               </div>
             )}
             {showAlert === 'error' && (
-              <div role="alert" className="alert alert-error mt-4 flex items-center bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 p-4 rounded-md shadow">
+              <div role="alert" className="alert alert-error mt-4 flex items-center bg-red-50 border border-red-300 text-red-800 p-4 rounded-md shadow">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>

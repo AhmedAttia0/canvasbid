@@ -13,7 +13,7 @@ export const LoadingSpinner = ({ size = "lg", text = "Loading..." }) => {
       <div className={`${sizeClasses[size]} animate-spin`}>
         <div className="w-full h-full border-4 border-[#5937E0] border-t-[#FF9E0C] rounded-full"></div>
       </div>
-      {text && <p className="mt-4 text-lg font-medium text-gray-600 dark:text-gray-400">{text}</p>}
+      {text && <p className="mt-4 text-lg font-medium text-slate-600">{text}</p>}
     </div>
   );
 };

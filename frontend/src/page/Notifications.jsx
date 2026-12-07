@@ -1,64 +1,15 @@
-import React, { useEffect, useState } from "react";
-import { notificationService } from "../services/notificationService";
+import React, { useEffect } from "react";
+import { useNotifications } from "../context/NotificationContext";
 import { formatImage } from "../utils/imageUtils";
 import Navbar from "../component/Navbar";
 import Footer from "../component/Footer";
 
 const Notifications = () => {
-  const [notifications, setNotifications] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const { notifications, loading, error, refreshNotifications } = useNotifications();
 
   useEffect(() => {
-    const fetchNotifications = async () => {
-      try {
-        const response = await notificationService.getNotifications();
-        console.log("Notifications API Response:", response);
-
-        let dataToSet = [];
-        if (Array.isArray(response)) {
-          dataToSet = response;
-        } else if (response && Array.isArray(response.data)) {
-          dataToSet = response.data;
-        } else if (response && Array.isArray(response.notifications)) {
-          dataToSet = response.notifications;
-        } else if (response && typeof response === 'object') {
-          dataToSet = [response];
-        } else if (response && typeof response === 'string') {
-          dataToSet = [{ message: response }];
-        }
-
-        const localNotifs = JSON.parse(localStorage.getItem('localNotifications') || '[]');
-        dataToSet = [...localNotifs, ...dataToSet];
-
-        const seen = new Set();
-        dataToSet = dataToSet.filter(n => {
-          const key = (n.message || n.content || n.body || '') + (n.title || n.header || '');
-          if (seen.has(key)) return false;
-          seen.add(key);
-          return true;
-        });
-
-        dataToSet.sort((a, b) => {
-          const dateA = new Date(a.createdAt || a.date || a.timestamp || 0);
-          const dateB = new Date(b.createdAt || b.date || b.timestamp || 0);
-          return dateB - dateA;
-        });
-
-        setNotifications(dataToSet);
-      } catch (err) {
-        console.error("Error fetching notifications:", err);
-        if (err.message && err.message.includes("404")) {
-          setNotifications([]);
-        } else {
-          setError(err.message || "Failed to load notifications.");
-        }
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchNotifications();
+    refreshNotifications();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -121,7 +72,7 @@ const Notifications = () => {
               let msg = notification.message || notification.content || "";
               let data = null;
               if (msg && msg.startsWith("{")) {
-                try { data = JSON.parse(msg); } catch (e) {}
+                try { data = JSON.parse(msg); } catch { data = null; }
               }
 
               const displayTitle = data?.title || notification.title || notification.header || "Bid Update";
@@ -135,7 +86,7 @@ const Notifications = () => {
                 >
                   <div className="card-body p-6 flex flex-row items-start gap-4">
                     <div className="avatar">
-                      <div className="w-16 h-16 rounded-xl shadow-md border border-gray-100 dark:border-gray-700 overflow-hidden text-black">
+                      <div className="w-16 h-16 rounded-xl shadow-md border border-slate-200 overflow-hidden text-slate-900">
                         {notification.image || displayImage ? (
                           <img 
                             src={notification.image ? formatImage(notification.image) : `${import.meta.env.VITE_API_URL}/Artwork/${displayImage}/image`} 

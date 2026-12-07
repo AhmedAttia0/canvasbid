@@ -1,17 +1,16 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import Navbar from "../component/Navbar";
-import { authService } from "../services/authService";
-import { getUserRole } from "../services/api";
-import { getAccessToken } from "../services/tokenService";
+import { useAuth } from "../context/AuthContext";
 import { LoadingSpinner } from "../component/LoadingSpinner";
 
-const LoginForm = ({ toggleTheme, theme }) => {
+const LoginForm = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -19,27 +18,13 @@ const LoginForm = ({ toggleTheme, theme }) => {
     setLoading(true);
 
     try {
-      console.log(" handleSubmit: Starting login...");
-      const result = await authService.login(email, password);
-
-      const token = getAccessToken();
-      console.log(" After login, token in storage:", token ? "YES" : " NO");
-
-      if (!token) {
-        throw new Error(" Token was not saved to storage. Cannot proceed.");
-      }
-
-      const role = getUserRole();
-      console.log(" User role:", role);
+      const { role } = await login(email, password);
 
       if (role === "Admin") {
-        console.log(" Redirecting to /admin");
         navigate("/admin");
       } else if (role === "Artist") {
-        console.log(" Redirecting to /artists/");
         navigate("/artists/");
       } else {
-        console.log(" Redirecting to /artworks");
         navigate("/artworks");
       }
     } catch (err) {
@@ -59,7 +44,7 @@ const LoginForm = ({ toggleTheme, theme }) => {
   if (loading) {
     return (
       <>
-        <Navbar toggleTheme={toggleTheme} theme={theme} />
+        <Navbar />
         <LoadingSpinner text="Logging in..." />
       </>
     );
@@ -67,32 +52,32 @@ const LoginForm = ({ toggleTheme, theme }) => {
 
   return (
     <div className="min-h-[100vh]">
-      <Navbar toggleTheme={toggleTheme} theme={theme} />
+      <Navbar />
 
-      <section className="bg-gray-50 dark:bg-gray-900 py-20 w-full">
+      <section className="bg-slate-50 py-20 w-full">
         <div className="w-full grid lg:grid-cols-2 gap-16 items-center">
 
           <div className="px-6 lg:px-20">
-            <h2 className="text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white mb-6">
-              Welcome Back
+            <h2 className="text-4xl md:text-5xl font-extrabold text-slate-900 mb-6">
+              Welcome Back to CanvasBid
             </h2>
 
-            <p className="text-gray-600 dark:text-gray-400 text-lg mb-8 leading-relaxed">
-              Log in to access your account and continue where you left off.
+            <p className="text-slate-600 text-lg mb-8 leading-relaxed">
+              Sign in to place live bids, track your watchlist, or manage your curated artwork auctions.
             </p>
 
-            <div className="space-y-4 text-gray-600 dark:text-gray-400">
-              <p> support@example.com</p>
-              <p> Available worldwide</p>
-              <p> Usually replies within 24 hours</p>
+            <div className="space-y-4 text-slate-600">
+              <p>Real-time auction updates &amp; outbid alerts</p>
+              <p>Verified artists &amp; curated fine art listings</p>
+              <p>Support: support@canvasbid.art</p>
             </div>
           </div>
 
 
           <div className="px-6 lg:px-20">
-            <div className="w-full bg-white dark:bg-gray-800 p-6 sm:p-10 rounded-2xl shadow-xl">
+            <div className="w-full bg-white border border-slate-200 p-6 sm:p-10 rounded-2xl shadow-xl">
               {error && (
-                <div className="mb-4 p-4 bg-red-100 dark:bg-red-900 border border-red-400 dark:border-red-700 text-red-700 dark:text-red-200 rounded-lg">
+                <div className="mb-4 p-4 bg-red-50 border border-red-300 text-red-700 rounded-lg">
                   {error}
                 </div>
               )}
@@ -100,7 +85,7 @@ const LoginForm = ({ toggleTheme, theme }) => {
               <form className="space-y-6" onSubmit={handleSubmit}>
 
                 <div>
-                  <label className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">
+                  <label className="block text-sm font-medium mb-2 text-slate-700">
                     Email
                   </label>
                   <input
@@ -109,12 +94,12 @@ const LoginForm = ({ toggleTheme, theme }) => {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+                    className="w-full p-3 rounded-lg border border-slate-300 bg-slate-50 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">
+                  <label className="block text-sm font-medium mb-2 text-slate-700">
                     Password
                   </label>
                   <input
@@ -123,7 +108,7 @@ const LoginForm = ({ toggleTheme, theme }) => {
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+                    className="w-full p-3 rounded-lg border border-slate-300 bg-slate-50 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition"
                   />
                 </div>
 
@@ -136,11 +121,11 @@ const LoginForm = ({ toggleTheme, theme }) => {
                 </button>
               </form>
 
-              <div className="mt-6 text-center text-gray-500 dark:text-gray-400 text-sm">
+              <div className="mt-6 text-center text-slate-500 text-sm">
                 New here?{" "}
                 <Link
                   to="/register"
-                  className="text-blue-600 dark:text-blue-400 hover:underline"
+                  className="text-indigo-600 hover:underline font-medium"
                 >
                   Create an account
                 </Link>

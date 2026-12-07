@@ -46,13 +46,13 @@ const SearchBar = () => {
   };
 
   return (
-    <div className="w-full flex flex-col items-center mt-6 space-y-4">
+    <div className="w-full flex flex-col items-center mt-6 space-y-4 px-4">
       {/* Search bar + category + button */}
-      <div className="flex items-center space-x-2 w-full max-w-2xl">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full max-w-2xl">
         <input
           type="text"
-          placeholder="Search..."
-          className="input input-lg flex-1 rounded-full"
+          placeholder="Search artworks or artists..."
+          className="input input-bordered input-md sm:input-lg flex-1 rounded-full bg-white"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyPress={handleKeyPress}
@@ -61,7 +61,7 @@ const SearchBar = () => {
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          className="select select-neutral rounded-full w-40"
+          className="select select-bordered rounded-full w-full sm:w-44 bg-white"
         >
           <option value="">Category</option>
           <option value="Painting">Painting</option>

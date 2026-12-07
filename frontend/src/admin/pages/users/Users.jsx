@@ -54,13 +54,14 @@ const Users = () => {
   }
 
   return (
-    <div>
-      <div className="overflow-x-auto ps-8">
+    <div className="bg-white border border-slate-200/80 rounded-2xl shadow-sm p-6 text-slate-900">
+      <h2 className="text-2xl font-bold mb-4 text-[#5937E0]">Pending Artists</h2>
+      <div className="overflow-x-auto">
         {users.length === 0 ? (
-          <p className="text-gray-500 py-4 text-center text-lg">No pending artists to review.</p>
+          <p className="text-slate-500 py-4 text-center text-lg">No pending artists to review.</p>
         ) : (
-          <table className="table">
-            <thead className="text-[#FF9E0C]">
+          <table className="table w-full">
+            <thead className="text-slate-600 bg-slate-50">
               <tr>
                 <th className="">Name</th>
                 <th>Email</th>
@@ -89,8 +90,8 @@ const Users = () => {
                     </td>
 
                     {(user.status === "Pending" || user.status === 0 || (typeof user.status === 'string' && user.status.toLowerCase() === "pending")) ? (
-                      <>
-                        <th className="!p-0 w-[10%]">
+                      <td>
+                        <div className="flex items-center gap-2">
                           <button
                             onClick={() => {
                               acceptArtists(user.id);
@@ -99,8 +100,6 @@ const Users = () => {
                           >
                             Accept
                           </button>
-                        </th>
-                        <th className="!p-0">
                           <button
                             onClick={() => {
                               declineArtist(user.id);
@@ -109,9 +108,9 @@ const Users = () => {
                           >
                             Decline
                           </button>
-                        </th>
-                      </>
-                    ) : null}
+                        </div>
+                      </td>
+                    ) : <td>—</td>}
                   </tr>
                 );
               })}

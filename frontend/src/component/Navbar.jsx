@@ -1,102 +1,16 @@
 import { Link, useNavigate } from "react-router-dom";
-import { useEffect, useState, useRef } from "react";
-import { getToken, removeToken, removeUser, getUserRole, getUser } from "../services/api";
-import { authService } from "../services/authService";
-import { notificationService } from "../services/notificationService";
+import { useAuth } from "../context/AuthContext";
+import { useNotifications } from "../context/NotificationContext";
 
 const Navbar = () => {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [userRole, setUserRole] = useState(null);
-  const [userName, setUserName] = useState("");
-  const [toastNotification, setToastNotification] = useState(null);
-  const [unreadCount, setUnreadCount] = useState(0);
-  const prevCountRef = useRef(-1);
+  const { isAuthenticated, role: userRole, user, logout } = useAuth();
+  const { unreadCount, toastNotification, dismissToast } = useNotifications();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const token = getToken();
-    setIsLoggedIn(!!token);
-    if (token) {
-      const role = getUserRole();
-      setUserRole(role);
-      const user = getUser();
-      if (user && user.email) {
-        setUserName(user.email.split("@")[0]);
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!isLoggedIn || userRole !== "Buyer") return;
-
-    let isMounted = true;
-
-    const fetchNotifs = async () => {
-      try {
-        const response = await notificationService.getNotifications();
-        let dataToSet = [];
-        if (Array.isArray(response)) {
-          dataToSet = response;
-        } else if (response && Array.isArray(response.data)) {
-          dataToSet = response.data;
-        } else if (response && Array.isArray(response.notifications)) {
-          dataToSet = response.notifications;
-        } else if (response && typeof response === 'object') {
-          dataToSet = [response];
-        } else if (response && typeof response === 'string') {
-          dataToSet = [{ message: response }];
-        }
-
-        const localNotifs = JSON.parse(localStorage.getItem('localNotifications') || '[]');
-        dataToSet = [...localNotifs, ...dataToSet];
-
-        const seen = new Set();
-        dataToSet = dataToSet.filter(n => {
-          const key = (n.message || n.content || n.body || '') + (n.title || n.header || '');
-          if (seen.has(key)) return false;
-          seen.add(key);
-          return true;
-        });
-
-        if (isMounted) {
-          const totalCount = dataToSet.length;
-          const prevCount = prevCountRef.current;
-
-          if (window.location.pathname === '/notifications') {
-            localStorage.setItem('readNotificationsCount', totalCount.toString());
-            setUnreadCount(0);
-          } else {
-            const readCount = parseInt(localStorage.getItem('readNotificationsCount') || '0', 10);
-            setUnreadCount(Math.max(0, totalCount - readCount));
-          }
-
-          if (totalCount > prevCount && prevCount !== -1) {
-            const newNotif = dataToSet[0];
-            setToastNotification(newNotif);
-            setTimeout(() => {
-              if (isMounted) setToastNotification(null);
-            }, 5000);
-          }
-          prevCountRef.current = totalCount;
-        }
-      } catch (err) {
-      }
-    };
-
-    fetchNotifs();
-    const interval = setInterval(fetchNotifs, 10000);
-
-    return () => {
-      isMounted = false;
-      clearInterval(interval);
-    };
-  }, [isLoggedIn, userRole]);
+  const userName = user?.email ? user.email.split("@")[0] : "";
 
   const handleLogout = () => {
-    authService.logout();
-    setIsLoggedIn(false);
-    setUserRole(null);
-    setUserName("");
+    logout();
     navigate("/");
   };
 
@@ -164,7 +78,7 @@ const Navbar = () => {
 
           <Link
             to="/"
-            className="btn btn-ghost text-3xl !font-black !text-[#5937E0]"
+            className="btn btn-ghost text-xl sm:text-3xl !font-black !text-[#5937E0] px-2 sm:px-4"
           >
             Canvas Bid
           </Link>
@@ -203,7 +117,7 @@ const Navbar = () => {
         </div>
 
         <div className="navbar-end gap-2">
-          {isLoggedIn ? (
+          {isAuthenticated ? (
             <>
               <div className="dropdown dropdown-end">
                 <button tabIndex={0} className="btn btn-ghost">
@@ -246,36 +160,27 @@ const Navbar = () => {
             </>
           ) : (
             <>
-              <Link to="/login" className="btn btn-outline">
+              <Link to="/login" className="btn btn-outline btn-sm sm:btn-md">
                 Login
               </Link>
-              <Link to="/register" className=" btn btn-primary !text-white">
+              <Link to="/register" className="btn btn-primary btn-sm sm:btn-md !text-white">
                 Register
               </Link>
             </>
           )}
 
-          <label className="swap swap-rotate">
-            <input
-              type="checkbox"
-              className="theme-controller"
-              value="synthwave"
-            />
-
-            
-          </label>
         </div>
       </div>
 
       {toastNotification && (
-        <div className="toast toast-top toast-center z-[100] mt-16 cursor-pointer" onClick={() => { navigate('/notifications'); setToastNotification(null); }}>
+        <div className="toast toast-top toast-center z-[100] mt-16 cursor-pointer" onClick={() => { navigate('/notifications'); dismissToast(); }}>
           <div className="alert alert-info shadow-lg flex items-start gap-4 bg-primary text-primary-content hover:bg-primary-focus transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current flex-shrink-0 h-6 w-6 mt-1" fill="none" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             <div>
               <h3 className="font-bold">{toastNotification.title || toastNotification.header || "New Notification!"}</h3>
               <div className="text-sm">{toastNotification.message || toastNotification.content || toastNotification.body || "You have a new update."}</div>
             </div>
-            <button className="btn btn-sm btn-ghost ml-2" onClick={() => setToastNotification(null)}>✕</button>
+            <button className="btn btn-sm btn-ghost ml-2" onClick={(e) => { e.stopPropagation(); dismissToast(); }}>✕</button>
           </div>
         </div>
       )}

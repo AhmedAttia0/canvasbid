@@ -1,19 +1,14 @@
 import {
   getAccessToken,
-  getRefreshToken,
   setTokens,
   clearTokens,
-  isTokenExpired,
-  decodeToken as decodeTokenUtil,
   getUser as getStoredUser,
   setUser as setStoredUser,
+  decodeToken as decodeJwtToken,
   getUserRoleFromToken,
 } from "./tokenService";
 
 export const BASE_URL = import.meta.env.VITE_API_URL;
-
-let isRefreshing = false;
-let refreshPromise = null;
 
 export const getToken = () => getAccessToken();
 export const setToken = (token) => setTokens(token, null);
@@ -54,10 +49,7 @@ export const apiCall = async (
   }
 
   try {
-    console.log(`API Call: ${method} ${BASE_URL}${endpoint}`);
     const response = await fetch(`${BASE_URL}${endpoint}`, options);
-
-    console.log(`API Response Status: ${response.status}`);
 
     if (response.status === 401) {
       removeToken();
@@ -90,7 +82,7 @@ export const apiCall = async (
             errorData.title ||
             errorMessage;
         }
-      } catch (e) {
+      } catch {
         if (responseText) {
           errorMessage = responseText;
         }
@@ -103,7 +95,7 @@ export const apiCall = async (
 
     try {
       return JSON.parse(textData);
-    } catch (e) {
+    } catch {
       return textData;
     }
   } catch (error) {
@@ -112,33 +104,6 @@ export const apiCall = async (
   }
 };
 
-export const decodeToken = (token) => {
-  try {
-    const base64Url = token.split(".")[1];
-    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
-    const jsonPayload = decodeURIComponent(
-      atob(base64)
-        .split("")
-        .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
-        .join(""),
-    );
-    return JSON.parse(jsonPayload);
-  } catch (error) {
-    console.error("Error decoding token:", error);
-    return null;
-  }
-};
+export const decodeToken = decodeJwtToken;
 
-export const getUserRole = () => {
-  const token = getToken();
-  if (!token) return null;
-
-  const decoded = decodeToken(token);
-  if (!decoded) return null;
-
-  const roleKey =
-    "http://schemas.microsoft.com/ws/2008/06/identity/claims/role";
-  const roles = decoded[roleKey];
-
-  return Array.isArray(roles) ? roles[0] : roles;
-};
+export const getUserRole = () => getUserRoleFromToken();

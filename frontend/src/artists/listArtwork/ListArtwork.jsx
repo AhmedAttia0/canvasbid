@@ -3,8 +3,6 @@ import ArtworksCard from "../components/artworksCard/ArtworksCard";
 import { artworkService } from "../../services/artworkService";
 import { LoadingSpinner } from "../../component/LoadingSpinner";
 
-import { getUserIdFromToken } from "../../services/tokenService";
-
 const ListArtwork = ({ tags }) => {
   const [artworks, setArtworks] = useState([]);
   const [loading, setLoading] = useState(true);

@@ -4,15 +4,15 @@ import { formatImage } from "../../utils/imageUtils";
 
 const ProductCard = ({ id, title, image, artistName }) => {
   return (
-    <Link to={`/product/${id}`} className="hover:scale-105 transition-transform">
-      <div className="card bg-base-100 w-96 shadow-sm cursor-pointer">
+    <Link to={`/product/${id}`} className="hover:scale-105 transition-transform w-full max-w-sm">
+      <div className="card bg-base-100 w-full shadow-sm cursor-pointer border border-slate-200/80">
         <figure>
           <img src={formatImage(image, "https://img.daisyui.com/images/stock/photo-1606107557195-0e29a4b5b4aa.webp", id)} alt={title} className="rounded-lg" />
         </figure>
 
         <div className="card-body">
           <h2 className="card-title">{title}</h2>
-          {artistName && <p className="text-sm font-semibold text-gray-500 dark:text-gray-400 -mt-1 mb-2">By {artistName}</p>}
+          {artistName && <p className="text-sm font-semibold text-slate-500 -mt-1 mb-2">By {artistName}</p>}
           <p>Click to view details and place a bid.</p>
 
           <div className="card-actions justify-end">

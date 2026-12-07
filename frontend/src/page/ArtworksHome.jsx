@@ -71,14 +71,14 @@ const ArtworksHome = () => {
       </div>
 
       {error && (
-        <div className="mx-auto mt-10 max-w-4xl p-4 bg-red-100 dark:bg-red-900 border border-red-400 dark:border-red-700 text-red-700 dark:text-red-200 rounded-lg">
+        <div className="mx-auto mt-10 max-w-4xl p-4 bg-red-50 border border-red-300 text-red-700 rounded-lg">
           Error: {error}
         </div>
       )}
 
       {filteredArtworks.length === 0 ? (
         <div className="flex justify-center items-center py-20">
-          <p className="text-gray-500 dark:text-gray-400 text-lg">
+          <p className="text-slate-500 text-lg">
             No artworks available yet.
           </p>
         </div>

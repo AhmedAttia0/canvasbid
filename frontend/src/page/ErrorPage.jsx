@@ -17,10 +17,10 @@ const ErrorPage = () => {
             </svg>
           </div>
           <h1 className="text-8xl md:text-9xl font-extrabold text-[#5937E0] tracking-tighter drop-shadow-lg">Oops!</h1>
-          <h2 className="text-3xl md:text-5xl font-bold text-gray-800 dark:text-gray-200">
+          <h2 className="text-3xl md:text-5xl font-bold text-slate-800">
             {location.state?.message ? "Access Denied" : "404 - Page Not Found"}
           </h2>
-          <p className="text-gray-600 dark:text-gray-400 text-xl md:text-3xl leading-relaxed max-w-4xl mx-auto font-medium">
+          <p className="text-slate-600 text-xl md:text-3xl leading-relaxed max-w-4xl mx-auto font-medium">
             {errorMessage}
           </p>
           <div className="pt-10">

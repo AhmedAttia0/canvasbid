@@ -12,9 +12,8 @@ const UpdateArtworkForm = ({ tags, artwork, setArtworks, modalRef }) => {
     const category = artwork.category;
     const startTimeStr = artwork.startTime || artwork.auctionStartTime;
     const endTimeStr = artwork.endTime || artwork.auctionEndTime;
-    const hasImages = (artwork.images && artwork.images.length > 0) || artwork.image;
 
-    if (!title || !description || !initialPrice || !category || category === "Pick a color" || !startTimeStr || !endTimeStr) {
+    if (!title || !description || !initialPrice || !category || category === "Select Artwork Category" || !startTimeStr || !endTimeStr) {
       alert("Please fill in all required fields.");
       return;
     }
@@ -186,10 +185,10 @@ const UpdateArtworkForm = ({ tags, artwork, setArtworks, modalRef }) => {
             <select
               className="select text-black input-secondary bg-secondary"
               name="category"
-              value={artwork.category || "Pick a color"}
+              value={artwork.category || "Select Artwork Category"}
               onChange={(e) => handleChange(e)}
             >
-              <option disabled={true}>Pick a color</option>
+              <option disabled={true}>Select Artwork Category</option>
               <option>Painting</option>
               <option>Pixel Art</option>
               <option>Digital Art</option>

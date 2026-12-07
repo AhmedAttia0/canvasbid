@@ -1,9 +1,10 @@
 const AdminMain = () => {
   return (
-    <div className="  flex flex-row justify-center w-[100%] h-100 items-center">
-      <div className="stats shadow">
-        <div className="stat">
-          <div className="stat-figure text-secondary">
+    <div className="w-full max-w-5xl mx-auto py-6">
+      <h1 className="text-2xl font-bold text-slate-900 mb-6">Admin Overview</h1>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="stat bg-white border border-slate-200/80 shadow-sm rounded-2xl p-6">
+          <div className="stat-figure text-[#5937E0]">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
@@ -18,13 +19,13 @@ const AdminMain = () => {
               ></path>
             </svg>
           </div>
-          <div className="stat-title text-white">Total auctions</div>
-          <div className="stat-value">31K</div>
-          <div className="stat-desc text-white">Jan 1st - Feb 1st</div>
+          <div className="stat-title text-slate-500 font-medium">Total auctions</div>
+          <div className="stat-value text-slate-900">31K</div>
+          <div className="stat-desc text-slate-500 mt-1">Jan 1st - Feb 1st</div>
         </div>
 
-        <div className="stat">
-          <div className="stat-figure text-secondary">
+        <div className="stat bg-white border border-slate-200/80 shadow-sm rounded-2xl p-6">
+          <div className="stat-figure text-[#FF9E0C]">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
@@ -39,13 +40,13 @@ const AdminMain = () => {
               ></path>
             </svg>
           </div>
-          <div className="stat-title text-white">New Users</div>
-          <div className="stat-value ">4,200</div>
-          <div className="stat-desc text-white">↗︎ 400 (22%)</div>
+          <div className="stat-title text-slate-500 font-medium">New Users</div>
+          <div className="stat-value text-slate-900">4,200</div>
+          <div className="stat-desc text-emerald-600 font-medium mt-1">↗︎ 400 (22%)</div>
         </div>
 
-        <div className="stat">
-          <div className="stat-figure text-secondary">
+        <div className="stat bg-white border border-slate-200/80 shadow-sm rounded-2xl p-6">
+          <div className="stat-figure text-[#5937E0]">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
@@ -60,9 +61,9 @@ const AdminMain = () => {
               ></path>
             </svg>
           </div>
-          <div className="stat-title text-white">New Registers</div>
-          <div className="stat-value">1,200</div>
-          <div className="stat-desc text-white">↘︎ 90 (14%)</div>
+          <div className="stat-title text-slate-500 font-medium">New Registers</div>
+          <div className="stat-value text-slate-900">1,200</div>
+          <div className="stat-desc text-amber-600 font-medium mt-1">↘︎ 90 (14%)</div>
         </div>
       </div>
     </div>

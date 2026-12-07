@@ -1,4 +1,4 @@
-import art1 from "../assets/art1.png"
+import art1 from "../assets/art1.jpg"
 import art2 from "../assets/art2.jpg"
 import art3 from "../assets/art3.jpg"
 

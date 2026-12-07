@@ -58,7 +58,7 @@ const PendingArtworksTable = () => {
 
   return (
     <div>
-      <div className="overflow-x-auto bg-base-100 rounded-xl shadow-lg p-4">
+      <div className="overflow-x-auto bg-white border border-slate-200/80 rounded-2xl shadow-sm p-4 sm:p-6">
         <h2 className="text-2xl font-bold mb-4 text-[#5937E0]">Pending Artworks</h2>
         
         {pendingArtworks.length === 0 ? (
