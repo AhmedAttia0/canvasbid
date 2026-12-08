@@ -29,7 +29,12 @@ const FeaturedCards = () => {
       {cards.map((card) => (
         <div key={card.id} className="card  image-full w-full shadow-lg">
           <figure className="h-75">
-            <img src={card.img} alt={card.title} className="w-full h-full " />
+            <img
+              src={card.img}
+              alt={card.title}
+              loading="lazy"
+              className="w-full h-full object-cover"
+            />
           </figure>
           <div className="card-body">
             <h2 className="card-title">{card.title}</h2>

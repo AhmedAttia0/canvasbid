@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react";
 import { artworkService } from "../services/artworkService";
 import { useAuth } from "./AuthContext";
 
@@ -102,19 +102,31 @@ export const WatchlistProvider = ({ children }) => {
     [watchlistItems]
   );
 
+  const contextValue = useMemo(
+    () => ({
+      watchlistItems,
+      loading,
+      mutating,
+      error,
+      isInWatchlist,
+      toggleWatchlist,
+      removeFromWatchlist,
+      refreshWatchlist: fetchWatchlist,
+    }),
+    [
+      watchlistItems,
+      loading,
+      mutating,
+      error,
+      isInWatchlist,
+      toggleWatchlist,
+      removeFromWatchlist,
+      fetchWatchlist,
+    ]
+  );
+
   return (
-    <WatchlistContext.Provider
-      value={{
-        watchlistItems,
-        loading,
-        mutating,
-        error,
-        isInWatchlist,
-        toggleWatchlist,
-        removeFromWatchlist,
-        refreshWatchlist: fetchWatchlist,
-      }}
-    >
+    <WatchlistContext.Provider value={contextValue}>
       {children}
     </WatchlistContext.Provider>
   );

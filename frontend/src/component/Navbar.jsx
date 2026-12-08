@@ -129,7 +129,7 @@ const Navbar = () => {
                 >
                   <li>
                     <Link to={getDashboardLink()}>
-                      {userRole === "Admin" ? "Admin Dashboard" : userRole === "Artist" ? "My Artworks" : "Dashboard"}
+                      {userRole === "Admin" ? "Admin Dashboard" : userRole === "Artist" ? "My Artworks" : "Artworks"}
                     </Link>
                   </li>
                   {userRole === "Buyer" && (

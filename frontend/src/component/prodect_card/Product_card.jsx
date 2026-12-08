@@ -6,8 +6,13 @@ const ProductCard = ({ id, title, image, artistName }) => {
   return (
     <Link to={`/product/${id}`} className="hover:scale-105 transition-transform w-full max-w-sm">
       <div className="card bg-base-100 w-full shadow-sm cursor-pointer border border-slate-200/80">
-        <figure>
-          <img src={formatImage(image, "https://img.daisyui.com/images/stock/photo-1606107557195-0e29a4b5b4aa.webp", id)} alt={title} className="rounded-lg" />
+        <figure className="w-full aspect-[4/3] bg-slate-200 overflow-hidden rounded-lg">
+          <img
+            src={formatImage(image, "https://img.daisyui.com/images/stock/photo-1606107557195-0e29a4b5b4aa.webp", id)}
+            alt={title}
+            loading="lazy"
+            className="w-full h-full object-cover"
+          />
         </figure>
 
         <div className="card-body">

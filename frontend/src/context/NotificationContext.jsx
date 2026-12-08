@@ -5,6 +5,7 @@ import {
   useEffect,
   useRef,
   useCallback,
+  useMemo,
 } from "react";
 import { useLocation } from "react-router-dom";
 import { notificationService } from "../services/notificationService";
@@ -174,18 +175,34 @@ export const NotificationProvider = ({ children }) => {
     };
   }, [isAuthenticated, isBuyer, fetchNotifications]);
 
+  const refreshNotifications = useCallback(
+    () => fetchNotifications({ showLoading: prevCountRef.current === -1 }),
+    [fetchNotifications]
+  );
+
+  const contextValue = useMemo(
+    () => ({
+      notifications,
+      unreadCount,
+      loading,
+      error,
+      toastNotification,
+      dismissToast,
+      refreshNotifications,
+    }),
+    [
+      notifications,
+      unreadCount,
+      loading,
+      error,
+      toastNotification,
+      dismissToast,
+      refreshNotifications,
+    ]
+  );
+
   return (
-    <NotificationContext.Provider
-      value={{
-        notifications,
-        unreadCount,
-        loading,
-        error,
-        toastNotification,
-        dismissToast,
-        refreshNotifications: () => fetchNotifications({ showLoading: true }),
-      }}
-    >
+    <NotificationContext.Provider value={contextValue}>
       {children}
     </NotificationContext.Provider>
   );

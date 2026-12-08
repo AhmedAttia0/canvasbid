@@ -1,4 +1,4 @@
-﻿using canvasBid.Dtos;
+using canvasBid.Dtos;
 using canvasBid.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -69,14 +69,14 @@ namespace canvasBid.Controllers
             if (!check)
                 return Unauthorized("Invalid Email or Password");
 
-            
-            if (user.Status == AccountStatus.Pending && (await _userManager.IsInRoleAsync(user, "Artist")))
+            var roles = await _userManager.GetRolesAsync(user);
+            var isArtist = roles.Contains("Artist");
+
+            if (user.Status == AccountStatus.Pending && isArtist)
                 return Unauthorized("Your account is waiting for admin approval");
 
-            if (user.Status == AccountStatus.Rejected && (await _userManager.IsInRoleAsync(user, "Artist")))
+            if (user.Status == AccountStatus.Rejected && isArtist)
                 return Unauthorized("Your account has been rejected");
-
-            var roles = await _userManager.GetRolesAsync(user);
 
             var claims = new List<Claim>
     {

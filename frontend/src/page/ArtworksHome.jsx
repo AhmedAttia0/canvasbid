@@ -3,7 +3,6 @@ import { useLocation } from "react-router-dom";
 import Navbar from "../component/Navbar";
 import SearchBar from "../component/search_bar/Search_bar";
 import ProductCard from "../component/prodect_card/Product_card";
-import { LoadingSpinner } from "../component/LoadingSpinner";
 import { artworkService } from "../services/artworkService";
 
 const ArtworksHome = () => {
@@ -54,15 +53,6 @@ const ArtworksHome = () => {
     return true;
   });
 
-  if (loading) {
-    return (
-      <>
-        <Navbar />
-        <LoadingSpinner text="Loading artworks..." />
-      </>
-    );
-  }
-
   return (
     <>
       <Navbar />
@@ -76,7 +66,26 @@ const ArtworksHome = () => {
         </div>
       )}
 
-      {filteredArtworks.length === 0 ? (
+      {loading ? (
+        <div className="flex flex-wrap justify-center gap-6 mt-10 px-4 pb-10">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <div
+              key={index}
+              className="card bg-white w-full max-w-sm shadow-sm border border-slate-200/80 rounded-2xl overflow-hidden animate-pulse"
+            >
+              <div className="w-full aspect-[4/3] bg-slate-200 rounded-lg" />
+              <div className="card-body p-6 space-y-3">
+                <div className="h-6 bg-slate-200 rounded w-3/4" />
+                <div className="h-4 bg-slate-200 rounded w-1/3" />
+                <div className="h-4 bg-slate-100 rounded w-full" />
+                <div className="flex justify-end pt-2">
+                  <div className="h-10 bg-slate-200 rounded-lg w-28" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : filteredArtworks.length === 0 ? (
         <div className="flex justify-center items-center py-20">
           <p className="text-slate-500 text-lg">
             No artworks available yet.

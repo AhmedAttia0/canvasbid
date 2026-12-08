@@ -27,8 +27,21 @@ const RegisterForm = () => {
       return;
     }
 
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters");
+    const hasUppercase = /[A-Z]/.test(password);
+    const hasLowercase = /[a-z]/.test(password);
+    const hasDigit = /[0-9]/.test(password);
+    const hasSpecialChar = /[^A-Za-z0-9]/.test(password);
+
+    if (
+      password.length < 6 ||
+      !hasUppercase ||
+      !hasLowercase ||
+      !hasDigit ||
+      !hasSpecialChar
+    ) {
+      setError(
+        "Password must be at least 6 characters and include an uppercase letter, lowercase letter, number, and special character."
+      );
       setLoading(false);
       return;
     }
@@ -146,6 +159,9 @@ const RegisterForm = () => {
                     onChange={(e) => setPassword(e.target.value)}
                     className="w-full p-3 rounded-lg border border-slate-300 bg-slate-50 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition"
                   />
+                  <p className="mt-1.5 text-xs text-slate-500">
+                    Must be at least 6 characters with uppercase, lowercase, a number, and a special character.
+                  </p>
                 </div>
 
                 <div>

@@ -3,7 +3,6 @@ import { Routes, Route } from "react-router-dom";
 import Home from "./page/Home";
 import ArtworksHome from "./page/ArtworksHome";
 import "./App.css";
-import { ErrorProvider } from "./component/ErrorDialog";
 import { AuthProvider } from "./context/AuthContext";
 import { WatchlistProvider } from "./context/WatchlistContext";
 import { NotificationProvider } from "./context/NotificationContext";
@@ -39,46 +38,44 @@ function App() {
     "Modern",
   ];
   return (
-    <ErrorProvider>
-      <AuthProvider>
-        <WatchlistProvider>
-          <NotificationProvider>
-            <div className="">
-              {" "}
-              <Suspense fallback={<LoadingSpinner />}>
-                <Routes>
-                  <Route path="/" element={<Home />} />
-                  <Route path="/contact" element={<Contact />} />
-                  <Route path="/login" element={<LoginForm />} />
-                  <Route path="/register" element={<RegisterForm />} />
+    <AuthProvider>
+      <WatchlistProvider>
+        <NotificationProvider>
+          <div className="">
+            {" "}
+            <Suspense fallback={<LoadingSpinner />}>
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/login" element={<LoginForm />} />
+                <Route path="/register" element={<RegisterForm />} />
 
-                  <Route path="/admin/" element={<ProtectedRoute allowedRoles={["Admin"]} />}>
-                    <Route element={<Dashboard />}>
-                      <Route index element={<AdminMain />} />
-                      <Route path="artworks" element={<Artworks />} />
-                      <Route path="users" element={<Users />} />
-                    </Route>
+                <Route path="/admin/" element={<ProtectedRoute allowedRoles={["Admin"]} />}>
+                  <Route element={<Dashboard />}>
+                    <Route index element={<AdminMain />} />
+                    <Route path="artworks" element={<Artworks />} />
+                    <Route path="users" element={<Users />} />
                   </Route>
+                </Route>
 
-                  <Route path="/artists/" element={<ProtectedRoute allowedRoles={["Artist"]} />}>
-                    <Route element={<Artists />}>
-                      <Route path="" element={<ListArtwork tags={tags} />} />
-                      <Route path="create" element={<CreateArtwork tags={tags} />} />
-                    </Route>
+                <Route path="/artists/" element={<ProtectedRoute allowedRoles={["Artist"]} />}>
+                  <Route element={<Artists />}>
+                    <Route path="" element={<ListArtwork tags={tags} />} />
+                    <Route path="create" element={<CreateArtwork tags={tags} />} />
                   </Route>
-                  <Route path="/artworks" element={<ArtworksHome />} />
-                  <Route path="/watchlist" element={<Watchlist />} />
-                  <Route path="/notifications" element={<Notifications />} />
-                  <Route path="/product/:id" element={<Productpage />} />
-                  <Route path="/error" element={<ErrorPage />} />
-                  <Route path="*" element={<ErrorPage />} />
-                </Routes>
-              </Suspense>
-            </div>
-          </NotificationProvider>
-        </WatchlistProvider>
-      </AuthProvider>
-    </ErrorProvider>
+                </Route>
+                <Route path="/artworks" element={<ArtworksHome />} />
+                <Route path="/watchlist" element={<Watchlist />} />
+                <Route path="/notifications" element={<Notifications />} />
+                <Route path="/product/:id" element={<Productpage />} />
+                <Route path="/error" element={<ErrorPage />} />
+                <Route path="*" element={<ErrorPage />} />
+              </Routes>
+            </Suspense>
+          </div>
+        </NotificationProvider>
+      </WatchlistProvider>
+    </AuthProvider>
   );
 }
 

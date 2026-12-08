@@ -8,10 +8,14 @@ const HeroSection = () => {
       <div className="hero-content flex-col lg:flex-row-reverse px-6 lg:px-20 gap-12">
 
         <div className="hover-3d">
-          <figure className="max-w-xs rounded-2xl overflow-hidden">
+          <figure className="w-72 sm:w-80 aspect-[3/4] shrink-0 rounded-2xl overflow-hidden shadow-lg bg-slate-200">
             <img
               src={pic}
               alt="Featured Artwork"
+              width="320"
+              height="427"
+              fetchPriority="high"
+              decoding="sync"
               className="w-full h-full object-cover"
             />
           </figure>
@@ -39,10 +43,6 @@ const HeroSection = () => {
           <div className="flex flex-col sm:flex-row sm:justify-center lg:justify-start gap-4">
             <Link to="/artworks" className="btn btn-primary btn-lg px-8 py-4 hover:scale-105 transition !text-white !bg-[#FF9E0C]">
               Start Bidding
-            </Link>
-
-            <Link to="/contact" className="btn btn-outline btn-lg px-8 py-4 hover:bg-indigo-100 transition">
-              Learn More
             </Link>
           </div>
 

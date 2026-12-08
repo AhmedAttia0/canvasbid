@@ -7,7 +7,7 @@ const ArtworksCard = ({ artwork, tags, setArtworks, artworks }) => {
     if (!dateStr) return "";
     return dateStr.replace('T', ' ').substring(0, 16);
   };
-
+{console.log(artwork.status)}
   const statusLabel =
     artwork.status === 0 ? "Pending" : artwork.status === 1 ? "Active" : artwork.status === 2 ? "Sold" : artwork.status;
   const statusBadgeClass =

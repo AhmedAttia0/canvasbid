@@ -427,6 +427,7 @@ public async Task<IActionResult> Create([FromForm] CreateArtDto dto)
                 return NotFound("Image not found");
 
             var contentType = GetImageContentType(artwork.Image);
+            Response.Headers.CacheControl = "public, max-age=86400";
             return File(artwork.Image, contentType);
         }
         

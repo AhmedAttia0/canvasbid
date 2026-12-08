@@ -9,8 +9,7 @@ const Notifications = () => {
 
   useEffect(() => {
     refreshNotifications();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [refreshNotifications]);
 
   return (
     <div className="min-h-screen flex flex-col bg-base-100">

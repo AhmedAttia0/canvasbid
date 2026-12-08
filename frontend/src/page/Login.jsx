@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import Navbar from "../component/Navbar";
 import { useAuth } from "../context/AuthContext";
-import { LoadingSpinner } from "../component/LoadingSpinner";
 
 const LoginForm = () => {
   const [email, setEmail] = useState("");
@@ -40,15 +39,6 @@ const LoginForm = () => {
       setLoading(false);
     }
   };
-
-  if (loading) {
-    return (
-      <>
-        <Navbar />
-        <LoadingSpinner text="Logging in..." />
-      </>
-    );
-  }
 
   return (
     <div className="min-h-[100vh]">
@@ -92,9 +82,10 @@ const LoginForm = () => {
                     type="email"
                     placeholder="you@example.com"
                     required
+                    disabled={loading}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full p-3 rounded-lg border border-slate-300 bg-slate-50 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition"
+                    className="w-full p-3 rounded-lg border border-slate-300 bg-slate-50 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition disabled:opacity-60"
                   />
                 </div>
 
@@ -106,18 +97,26 @@ const LoginForm = () => {
                     type="password"
                     placeholder="********"
                     required
+                    disabled={loading}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full p-3 rounded-lg border border-slate-300 bg-slate-50 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition"
+                    className="w-full p-3 rounded-lg border border-slate-300 bg-slate-50 text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition disabled:opacity-60"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3 rounded-lg !bg-[#FF9E0C] hover:bg-orange-600 disabled:bg-gray-400 text-white font-semibold transition transform hover:scale-[1.02]"
+                  className="w-full py-3 rounded-lg !bg-[#FF9E0C] hover:bg-orange-600 disabled:bg-gray-400 text-white font-semibold transition transform hover:scale-[1.02] flex items-center justify-center gap-2"
                 >
-                  {loading ? "Logging in..." : "Login"}
+                  {loading ? (
+                    <>
+                      <span className="loading loading-spinner loading-sm" aria-hidden="true" />
+                      <span>Signing in...</span>
+                    </>
+                  ) : (
+                    "Login"
+                  )}
                 </button>
               </form>
 

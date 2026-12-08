@@ -51,7 +51,11 @@ export const apiCall = async (
   try {
     const response = await fetch(`${BASE_URL}${endpoint}`, options);
 
-    if (response.status === 401) {
+    if (
+      response.status === 401 &&
+      requiresAuth &&
+      !endpoint.includes("/Auth/login")
+    ) {
       removeToken();
       removeUser();
       window.location.href = "/login";
@@ -70,7 +74,11 @@ export const apiCall = async (
       
       try {
         const errorData = JSON.parse(responseText);
-        if (errorData.errors) {
+        if (Array.isArray(errorData) && errorData.length > 0) {
+          errorMessage = errorData
+            .map((item) => item?.description || item?.message || String(item))
+            .join(" ");
+        } else if (errorData.errors) {
           const firstKey = Object.keys(errorData.errors)[0];
           errorMessage = Array.isArray(errorData.errors[firstKey])
             ? errorData.errors[firstKey][0]
@@ -79,6 +87,7 @@ export const apiCall = async (
           errorMessage =
             errorData.message ||
             errorData.error ||
+            errorData.detail ||
             errorData.title ||
             errorMessage;
         }
